@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المحاسب الذكي | Smart Accountant</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #1e293b;
+            --blue: #2563eb;
+            --green: #10b981;
+            --surface: #ffffff;
+            --background: #f1f5f9;
+            --border: #cbd5e1;
+            --text-main: #0f172a;
+        }
+
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        body[dir="ltr"] { font-family: 'Roboto', sans-serif; }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: var(--surface);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lang-switch {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        /* Input Panel */
+        .input-panel {
+            background: #e2e8f0;
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .input-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto; 
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 1.1em;
+        }
+        
+        .form-control:focus { outline: 2px solid var(--blue); border-color: transparent; }
+
+        .btn-add {
+            background: var(--blue);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1em;
+            height: 52px;
+        }
+        .btn-add:hover { background: #1d4ed8; }
+
+        /* Detection Badge */
+        .auto-detect-badge {
+            margin-top: 8px;
+            font-size: 0.9em;
+            color: #64748b;
+            background: #f8fafc;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .code-pill {
+            background: var(--primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Roboto', monospace;
+            font-weight: bold;
+        }
+
+        /* Bilan Wrapper */
+        .bilan-wrapper {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            border: 2px solid var(--primary);
+            margin: 20px;
+            background: white;
+        }
+
+        .bilan-side { display: flex; flex-direction: column; }
+        
+        [dir="rtl"] .bilan-side.left { border-right: 2px solid var(--primary); }
+        [dir="ltr"] .bilan-side.left { border-left: 2px solid var(--primary); }
+
+        .side-header {
+            background: var(--primary);
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .sub-header-row {
+            display: grid;
+            grid-template-columns: 60px 1fr 100px;
+            padding: 8px 10px;
+            background: #f1f5f9;
+            border-bottom: 2px solid var(--primary);
+            font-weight: bold;
+            font-size: 0.9em;
+            color: #475569;
+        }
+
+        .data-list { list-style: none; padding: 0; margin: 0; flex-grow: 1; min-height: 200px; }
+
+        .data-row {
+            display: grid;
+            grid-template-columns: 60px 1fr 100px 30px;
+            padding: 8px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            align-items: center;
+            font-size: 0.95em;
+        }
+        .data-row:nth-child(even) { background-color: #f8fafc; }
+        
+        .col-code { font-weight: bold; color: #64748b; font-family: 'Roboto', monospace; }
+        .col-desc { padding: 0 10px; }
+        .col-amount { text-align: left; font-weight: bold; font-family: 'Roboto', sans-serif; }
+        [dir="ltr"] .col-amount { text-align: right; }
+
+        .delete-btn { color: #ef4444; cursor: pointer; text-align: center; font-weight: bold; opacity: 0; }
+        .data-row:hover .delete-btn { opacity: 1; }
+
+        .result-row {
+            display: grid;
+            grid-template-columns: 60px 1fr 100px 30px;
+            padding: 10px;
+            background: #eff6ff;
+            border-top: 1px solid var(--border);
+            color: var(--blue);
+            font-weight: bold;
+        }
+
+        .total-row {
+            display: grid;
+            grid-template-columns: 1fr 100px 30px;
+            padding: 12px 10px;
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+            margin-top: auto;
+        }
+
+        @media (max-width: 768px) {
+            .bilan-wrapper { grid-template-columns: 1fr; border: none; }
+            .bilan-side { border: 1px solid var(--border); margin-bottom: 20px; }
+            .input-form { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <div style="font-size:1.5em;">🇲🇦</div>
+            <div>
+                <h1 style="margin:0; font-size:1.2em;" data-i18n="title">المحاسب المغربي الذكي</h1>
+                <small style="opacity:0.8;" data-i18n="subtitle">Plan Comptable Marocain (PCM)</small>
+            </div>
+        </div>
+        <button class="lang-switch" onclick="toggleLang()">عربي / FR</button>
+    </header>
+
+    <!-- Input Form -->
+    <div class="input-panel">
+        <form id="entryForm" class="input-form" onsubmit="addEntry(); return false;">
+            
+            <div class="form-group">
+                <input type="text" id="descInput" list="accountSuggestions" class="form-control" placeholder="أدخل الاسم أو الرقم (مثلاً: 5141، بنك...)" oninput="detectCategory()" required autocomplete="off">
+                <datalist id="accountSuggestions"></datalist>
+                <div id="detectionPreview" class="auto-detect-badge" style="display:none;">
+                    <span id="detectIcon">⚡</span>
+                    <span id="detectText">...</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <input type="number" id="amountInput" class="form-control" placeholder="المبلغ (DH)" min="0" step="0.01" required>
+            </div>
+
+            <button type="submit" class="btn-add" data-i18n="btn_add">إضافة</button>
+        </form>
+    </div>
+
+    <!-- The Bilan Table -->
+    <div class="bilan-wrapper">
+        
+        <!-- ACTIF SIDE -->
+        <div class="bilan-side right">
+            <div class="side-header" data-i18n="header_actif">الأصــــول (ACTIF)</div>
+            <div class="sub-header-row">
+                <span data-i18n="col_code">رقم</span>
+                <span data-i18n="col_desc">البيان</span>
+                <span data-i18n="col_amount" style="text-align:center">المبلغ</span>
+            </div>
+            <ul id="actifList" class="data-list"></ul>
+            <div class="total-row">
+                <span data-i18n="total_actif">مجموع الأصول</span>
+                <span id="totalActif" style="text-align:left; font-family:'Roboto'">0.00</span>
+                <span></span>
+            </div>
+        </div>
+
+        <!-- PASSIF SIDE -->
+        <div class="bilan-side left">
+            <div class="side-header" data-i18n="header_passif">الخـصــــوم (PASSIF)</div>
+            <div class="sub-header-row">
+                <span data-i18n="col_code">رقم</span>
+                <span data-i18n="col_desc">البيان</span>
+                <span data-i18n="col_amount" style="text-align:center">المبلغ</span>
+            </div>
+            <ul id="passifList" class="data-list"></ul>
+            
+            <div class="result-row">
+                <span class="col-code">1191</span>
+                <span class="col-desc" data-i18n="lbl_result">النتيجة الصافية (Résultat Net)</span>
+                <span class="col-amount" id="resultValue">0.00</span>
+                <span></span>
+            </div>
+
+            <div class="total-row">
+                <span data-i18n="total_passif">مجموع الخصوم</span>
+                <span id="totalPassif" style="text-align:left; font-family:'Roboto'">0.00</span>
+                <span></span>
+            </div>
+        </div>
+    </div>
+    
+    <div style="text-align:center; margin-bottom:10px; color:#64748b; font-size:0.9em;">
+        <span id="balanceStatus"></span>
+    </div>
+
+</div>
+
+<script>
+    let entries = [];
+    let currentLang = 'ar';
+    let detectedType = null;
+    let detectedCode = null;
+    let detectedLabel = "";
+
+    // Dictionnaire MASSIVE DU PLAN COMPTABLE MAROCAIN (PCM)
+    // Includes standard 4-digit and common 5-digit accounts from Class 1 to 5
+    const dictionary = [
+        // === CLASSE 1 : FINANCEMENT PERMANENT ===
+        {c:'1111', t:'passif', l:'Capital social', k:['capital', 'social', 'رأس مال']},
+        {c:'1112', t:'passif', l:'Fonds de dotation', k:['fonds', 'dotation']},
+        {c:'1117', t:'passif', l:'Capital personnel', k:['personnel', 'individuel', 'شخصي']},
+        {c:'11171', t:'passif', l:'Capital individuel', k:['capital']},
+        {c:'11175', t:'passif', l:'Compte de l\'exploitant', k:['exploitant', 'moustaghel']},
+        {c:'1119', t:'passif', l:'Actionnaires, capital souscrit non appelé', k:['actionnaire', 'souscrit']},
+        {c:'1121', t:'passif', l:'Primes d\'émission', k:['prime', 'emission', 'علاوة']},
+        {c:'1122', t:'passif', l:'Primes de fusion', k:['fusion', 'damj']},
+        {c:'1123', t:'passif', l:'Primes d\'apport', k:['apport', 'mousahama']},
+        {c:'1130', t:'passif', l:'Ecarts de réévaluation', k:['ecart', 'reevaluation', 'farq']},
+        {c:'1140', t:'passif', l:'Réserve légale', k:['reserve', 'legale', 'احتياطي', 'قانوني']},
+        {c:'1151', t:'passif', l:'Réserves statutaires ou contractuelles', k:['statutaire', 'nidami']},
+        {c:'1152', t:'passif', l:'Réserves facultatives', k:['facultative', 'ikhtiari']},
+        {c:'1155', t:'passif', l:'Réserves réglementées', k:['reglemente']},
+        {c:'1161', t:'passif', l:'Report à nouveau (solde créditeur)', k:['report', 'nouveau', 'tarhil']},
+        {c:'1169', t:'passif', l:'Report à nouveau (solde débiteur)', k:['report', 'nouveau', 'debiteur']},
+        {c:'1181', t:'passif', l:'Résultats nets en instance (solde créditeur)', k:['resultat', 'instance']},
+        {c:'1189', t:'passif', l:'Résultats nets en instance (solde débiteur)', k:['resultat', 'instance']},
+        {c:'1191', t:'passif', l:'Résultat net de l\'exercice (solde créditeur)', k:['resultat', 'net', 'benefice', 'ribh', 'ربح', 'نتيجة']},
+        {c:'1199', t:'passif', l:'Résultat net de l\'exercice (solde débiteur)', k:['resultat', 'net', 'perte', 'khassara', 'خسارة']},
+        {c:'1311', t:'passif', l:'Subventions d\'investissement reçues', k:['subvention', 'menha', 'منحة']},
+        {c:'1319', t:'passif', l:'Subventions d\'inv. inscrites au CPC', k:['subvention', 'cpc']},
+        {c:'1351', t:'passif', l:'Provisions pour amortissements dérogatoires', k:['provision', 'amortissement']},
+        {c:'1352', t:'passif', l:'Provisions pour plus-values en instance', k:['provision', 'plus-value']},
+        {c:'1354', t:'passif', l:'Provisions pour investissements', k:['provision', 'investissement']},
+        {c:'1355', t:'passif', l:'Provisions pour reconstitution gisements', k:['provision', 'gisements']},
+        {c:'1356', t:'passif', l:'Provisions pour acquisition logements', k:['provision', 'logement']},
+        {c:'1358', t:'passif', l:'Autres provisions réglementées', k:['autre', 'provision']},
+        {c:'1410', t:'passif', l:'Emprunts obligataires', k:['emprunt', 'obligataire']},
+        {c:'1481', t:'passif', l:'Emprunts auprès étbts de crédit', k:['emprunt', 'credit', 'banque', 'salf', 'قرض', 'سلف']},
+        {c:'1482', t:'passif', l:'Avances de l\'Etat', k:['avance', 'etat', 'dawla']},
+        {c:'1483', t:'passif', l:'Dettes rattachées à des participations', k:['dette', 'participation']},
+        {c:'1484', t:'passif', l:'Billets de fonds', k:['billet', 'fonds']},
+        {c:'1485', t:'passif', l:'Avances reçues et comptes courants bloqués', k:['avance', 'compte', 'bloque']},
+        {c:'1486', t:'passif', l:'Fournisseurs d\'immobilisation', k:['fournisseur', 'immob', 'moun', 'asl', 'مورد', 'تثبيتات']},
+        {c:'1487', t:'passif', l:'Dépôts et cautionnements reçus', k:['depot', 'cautionnement']},
+        {c:'1488', t:'passif', l:'Dettes de financement diverses', k:['dette', 'financement']},
+        {c:'1511', t:'passif', l:'Provisions pour litiges', k:['provision', 'litige', 'niza3', 'نزاع']},
+        {c:'1512', t:'passif', l:'Provisions pour garanties données aux clients', k:['provision', 'garantie', 'damana']},
+        {c:'1513', t:'passif', l:'Provisions pour propre assureur', k:['provision', 'assureur']},
+        {c:'1514', t:'passif', l:'Provisions pour pertes sur marchés à terme', k:['provision', 'perte', 'marche']},
+        {c:'1515', t:'passif', l:'Provisions pour amendes, doubles droits', k:['provision', 'amende', 'gharamat']},
+        {c:'1516', t:'passif', l:'Provisions pour pertes de change', k:['provision', 'perte', 'change']},
+        {c:'1518', t:'passif', l:'Autres provisions pour risques', k:['provision', 'risque']},
+        {c:'1551', t:'passif', l:'Provisions pour impôts', k:['provision', 'impot', 'dariba']},
+        {c:'1552', t:'passif', l:'Provisions pour pensions de retraite', k:['provision', 'pension', 'retraite']},
+        {c:'1555', t:'passif', l:'Provisions pour charges à répartir', k:['provision', 'charge', 'repartir']},
+        {c:'1558', t:'passif', l:'Autres provisions pour charges', k:['provision', 'charge']},
+        {c:'1601', t:'passif', l:'Comptes de liaison du siège', k:['compte', 'liaison', 'siege']},
+        {c:'1605', t:'passif', l:'Comptes de liaison des établissements', k:['compte', 'liaison']},
+        {c:'1710', t:'passif', l:'Augmentation des créances immobilisées', k:['augmentation', 'creance']},
+        {c:'1720', t:'passif', l:'Diminution des dettes de financement', k:['diminution', 'dette']},
+
+        // --- CLASSE 2 : ACTIF IMMOBILISÉ ---
+        {c:'2111', t:'actif', l:'Frais de constitution', k:['frais', 'constitution', 'tasis', 'تأسيس']},
+        {c:'2112', t:'actif', l:'Frais préalables au démarrage', k:['frais', 'demarrage']},
+        {c:'2113', t:'actif', l:'Frais d\'augmentation du capital', k:['frais', 'augmentation']},
+        {c:'2114', t:'actif', l:'Frais sur opérations de fusions, scissions', k:['frais', 'fusion']},
+        {c:'2116', t:'actif', l:'Frais de prospection', k:['frais', 'prospection']},
+        {c:'2117', t:'actif', l:'Frais de publicité', k:['frais', 'publicite', 'ichar']},
+        {c:'2118', t:'actif', l:'Autres frais préliminaires', k:['frais', 'preliminaire']},
+        {c:'2121', t:'actif', l:'Frais d\'acquisition des immobilisations', k:['frais', 'acquisition']},
+        {c:'2125', t:'actif', l:'Frais d\'émission des emprunts', k:['frais', 'emission']},
+        {c:'2128', t:'actif', l:'Autres charges à répartir', k:['charge', 'repartir']},
+        {c:'2130', t:'actif', l:'Primes de remboursement des obligations', k:['prime', 'remboursement']},
+        {c:'2210', t:'actif', l:'Immobilisation en recherche et développement', k:['recherche', 'developpement']},
+        {c:'2220', t:'actif', l:'Brevets, marques, droits et valeurs similaires', k:['brevet', 'marque', 'droit', 'biraa', 'براءة']},
+        {c:'2230', t:'actif', l:'Fonds commercial', k:['fonds', 'commercial', 'asl', 'tijari', 'أصل', 'تجاري']},
+        {c:'2285', t:'actif', l:'Autres immobilisations incorporelles', k:['autre', 'incorporelle']},
+        {c:'2311', t:'actif', l:'Terrains nus', k:['terrain', 'nu', 'ard', 'أرض']},
+        {c:'2312', t:'actif', l:'Terrains aménagés', k:['terrain', 'amenage']},
+        {c:'2313', t:'actif', l:'Terrains bâtis', k:['terrain', 'bati']},
+        {c:'2314', t:'actif', l:'Terrains de gisement', k:['terrain', 'gisement']},
+        {c:'2316', t:'actif', l:'Agencements et aménagements de terrains', k:['agencement', 'terrain']},
+        {c:'2318', t:'actif', l:'Autres terrains', k:['autre', 'terrain']},
+        {c:'2321', t:'actif', l:'Bâtiments', k:['batiment', 'construction', 'bina', 'بناء']},
+        {c:'23211', t:'actif', l:'Bâtiments industriels', k:['batiment', 'industriel']},
+        {c:'23212', t:'actif', l:'Bâtiments administratifs', k:['batiment', 'administratif']},
+        {c:'23213', t:'actif', l:'Bâtiments commerciaux', k:['batiment', 'commercial']},
+        {c:'23214', t:'actif', l:'Bâtiments sociaux', k:['batiment', 'social']},
+        {c:'2323', t:'actif', l:'Constructions sur terrains d\'autrui', k:['construction', 'autrui']},
+        {c:'2325', t:'actif', l:'Ouvrages d\'infrastructure', k:['ouvrage']},
+        {c:'2327', t:'actif', l:'Agencements et aménagements des constructions', k:['agencement', 'construction']},
+        {c:'2328', t:'actif', l:'Autres constructions', k:['autre', 'construction']},
+        {c:'2331', t:'actif', l:'Installations techniques', k:['installation', 'technique', 'ala', 'آلة']},
+        {c:'2332', t:'actif', l:'Matériel et outillage', k:['materiel', 'outillage', 'mou3idat', 'معدات']},
+        {c:'23321', t:'actif', l:'Matériel', k:['materiel']},
+        {c:'23324', t:'actif', l:'Outillage', k:['outillage']},
+        {c:'2333', t:'actif', l:'Emballages récupérables identifiables', k:['emballage', 'recuperable']},
+        {c:'2338', t:'actif', l:'Autres installations techniques, matériel', k:['autre', 'installation']},
+        {c:'2340', t:'actif', l:'Matériel de transport', k:['materiel', 'transport', 'voiture', 'camion', 'sayara', 'سيارة', 'شاحنة']},
+        {c:'2351', t:'actif', l:'Mobilier de bureau', k:['mobilier', 'bureau', 'athath', 'أثاث']},
+        {c:'2352', t:'actif', l:'Matériel de bureau', k:['materiel', 'bureau']},
+        {c:'2355', t:'actif', l:'Matériel informatique', k:['materiel', 'informatique', 'ordinateur', 'hasoub', 'حاسوب']},
+        {c:'2356', t:'actif', l:'Agencements, installations et aménagements divers', k:['agencement']},
+        {c:'2358', t:'actif', l:'Autres mobilier, matériel de bureau', k:['autre', 'mobilier']},
+        {c:'2380', t:'actif', l:'Autres immobilisations corporelles', k:['autre', 'immobilisation']},
+        {c:'2392', t:'actif', l:'Immobilisations corporelles en cours (Terrains/Const)', k:['immobilisation', 'cours']},
+        {c:'2393', t:'actif', l:'Immobilisations corporelles en cours (Installations)', k:['immobilisation', 'cours']},
+        {c:'2394', t:'actif', l:'Immobilisations corporelles en cours (Transport)', k:['immobilisation', 'cours']},
+        {c:'2395', t:'actif', l:'Immobilisations corporelles en cours (Mobilier)', k:['immobilisation', 'cours']},
+        {c:'2397', t:'actif', l:'Avances et acomptes versés sur commandes d\'immob.', k:['avance', 'commande']},
+        {c:'2411', t:'actif', l:'Prêts au personnel', k:['pret', 'personnel', 'salf', 'qard', 'قرض']},
+        {c:'2415', t:'actif', l:'Prêts aux associés', k:['pret', 'associe']},
+        {c:'2416', t:'actif', l:'Billets de fonds', k:['billet', 'fonds']},
+        {c:'2481', t:'actif', l:'Titres immobilisés (droit de créance)', k:['titre', 'immobilise', 'sanadat', 'سندات']},
+        {c:'24811', t:'actif', l:'Obligations', k:['obligation']},
+        {c:'24813', t:'actif', l:'Bons d\'équipement', k:['bon', 'equipement']},
+        {c:'24818', t:'actif', l:'Bons divers', k:['bon', 'divers']},
+        {c:'2483', t:'actif', l:'Créances rattachées à des participations', k:['creance', 'participation']},
+        {c:'2486', t:'actif', l:'Dépôts et cautionnements versés', k:['depot', 'cautionnement']},
+        {c:'2487', t:'actif', l:'Créances immobilisées', k:['creance', 'immobilise']},
+        {c:'2488', t:'actif', l:'Créances financières diverses', k:['creance', 'financiere']},
+        {c:'2510', t:'actif', l:'Titres de participation', k:['titre', 'participation', 'sahm', 'mousahama', 'سهم']},
+        {c:'2581', t:'actif', l:'Actions', k:['action']},
+        {c:'2588', t:'actif', l:'Titres divers', k:['titre', 'divers']},
+        {c:'2710', t:'actif', l:'Diminution des créances immobilisées', k:['diminution', 'creance']},
+        {c:'2720', t:'actif', l:'Augmentation des dettes de financement', k:['augmentation', 'dette']},
+        
+        // Amortissements et Provisions (Class 2) - Generally treated as deductions or passive side in simple balance sheets
+        {c:'2811', t:'passif', l:'Amortissements des frais préliminaires', k:['amortissement', 'frais', 'preliminaire']},
+        {c:'2812', t:'passif', l:'Amortissements des charges à répartir', k:['amortissement', 'charge']},
+        {c:'2822', t:'passif', l:'Amortissements des brevets, marques', k:['amortissement', 'brevet']},
+        {c:'2823', t:'passif', l:'Amortissements du fonds commercial', k:['amortissement', 'fonds']},
+        {c:'2831', t:'passif', l:'Amortissements des terrains', k:['amortissement', 'terrain']},
+        {c:'2832', t:'passif', l:'Amortissements des constructions', k:['amortissement', 'construction']},
+        {c:'2833', t:'passif', l:'Amortissements des installations techniques', k:['amortissement', 'installation']},
+        {c:'2834', t:'passif', l:'Amortissements du matériel de transport', k:['amortissement', 'transport']},
+        {c:'2835', t:'passif', l:'Amortissements du mobilier et matériel', k:['amortissement', 'mobilier']},
+        {c:'2920', t:'passif', l:'Provisions pour dépréciation des immob. incorporelles', k:['provision', 'depreciation']},
+        {c:'2930', t:'passif', l:'Provisions pour dépréciation des immob. corporelles', k:['provision', 'depreciation']},
+        {c:'2951', t:'passif', l:'Provisions pour dépréciation des titres de participation', k:['provision', 'depreciation', 'titre']},
+
+        // --- CLASSE 3 : ACTIF CIRCULANT ---
+        {c:'3111', t:'actif', l:'Marchandises (Groupe A)', k:['marchandise', 'sel3a', 'bida3a', 'بضاعة']},
+        {c:'3112', t:'actif', l:'Marchandises (Groupe B)', k:['marchandise']},
+        {c:'3116', t:'actif', l:'Marchandises en cours de route', k:['marchandise', 'route']},
+        {c:'3118', t:'actif', l:'Autres marchandises', k:['autre', 'marchandise']},
+        {c:'3121', t:'actif', l:'Matières premières (Groupe A)', k:['matiere', 'premiere', 'mawada', 'awaliya', 'مادة', 'أولية']},
+        {c:'31211', t:'actif', l:'Matières premières (A)', k:['matiere', 'premiere']},
+        {c:'31212', t:'actif', l:'Matières premières (B)', k:['matiere', 'premiere']},
+        {c:'3122', t:'actif', l:'Matières consommables', k:['matiere', 'consommable', 'moustahlaka']},
+        {c:'31221', t:'actif', l:'Matières consommables (A)', k:['matiere', 'consommable']},
+        {c:'31222', t:'actif', l:'Matières consommables (B)', k:['matiere', 'consommable']},
+        {c:'31223', t:'actif', l:'Combustibles', k:['combustible', 'waqoud', 'وقود']},
+        {c:'31224', t:'actif', l:'Produits d\'entretien', k:['produit', 'entretien']},
+        {c:'31225', t:'actif', l:'Fournitures d\'atelier et d\'usine', k:['fourniture', 'atelier']},
+        {c:'31226', t:'actif', l:'Fournitures de magasin', k:['fourniture', 'magasin']},
+        {c:'31227', t:'actif', l:'Fournitures de bureau', k:['fourniture', 'bureau']},
+        {c:'3123', t:'actif', l:'Emballages', k:['emballage', 'ghilaf', 't3bi2a', 'غلاف']},
+        {c:'31231', t:'actif', l:'Emballages perdus', k:['emballage', 'perdu']},
+        {c:'31232', t:'actif', l:'Emballages récupérables non identifiables', k:['emballage', 'recuperable']},
+        {c:'31233', t:'actif', l:'Emballages à usage mixte', k:['emballage', 'mixte']},
+        {c:'3126', t:'actif', l:'Matières et fournitures en cours de route', k:['matiere', 'route']},
+        {c:'3128', t:'actif', l:'Autres matières et fournitures', k:['autre', 'matiere']},
+        {c:'3131', t:'actif', l:'Biens produits en cours', k:['bien', 'produit', 'cours']},
+        {c:'31311', t:'actif', l:'Biens produits en cours', k:['bien', 'produit']},
+        {c:'31312', t:'actif', l:'Biens intermédiaires en cours', k:['bien', 'intermediaire']},
+        {c:'31317', t:'actif', l:'Biens résiduels en cours', k:['bien', 'residuel']},
+        {c:'3134', t:'actif', l:'Services en cours', k:['service', 'cours']},
+        {c:'31341', t:'actif', l:'Travaux en cours', k:['travaux']},
+        {c:'31342', t:'actif', l:'Etudes en cours', k:['etude']},
+        {c:'31343', t:'actif', l:'Prestations en cours', k:['prestation']},
+        {c:'3138', t:'actif', l:'Autres produits en cours', k:['autre', 'produit']},
+        {c:'3141', t:'actif', l:'Produits intermédiaires', k:['produit', 'intermediaire']},
+        {c:'31411', t:'actif', l:'Produits intermédiaires (Groupe A)', k:['produit']},
+        {c:'31412', t:'actif', l:'Produits intermédiaires (Groupe B)', k:['produit']},
+        {c:'3145', t:'actif', l:'Produits résiduels', k:['produit', 'residuel']},
+        {c:'31451', t:'actif', l:'Déchets', k:['dechet']},
+        {c:'31452', t:'actif', l:'Rebuts', k:['rebut']},
+        {c:'31453', t:'actif', l:'Matières de récupération', k:['matiere', 'recuperation']},
+        {c:'3148', t:'actif', l:'Autres produits intermédiaires et résiduels', k:['autre', 'produit']},
+        {c:'3151', t:'actif', l:'Produits finis (Groupe A)', k:['produit', 'fini', 'mountej', 'منتج']},
+        {c:'3152', t:'actif', l:'Produits finis (Groupe B)', k:['produit', 'fini']},
+        {c:'3156', t:'actif', l:'Produits finis en cours de route', k:['produit', 'route']},
+        {c:'3158', t:'actif', l:'Autres produits finis', k:['autre', 'produit']},
+        {c:'3411', t:'actif', l:'Fournisseurs - avances et acomptes versés', k:['fournisseur', 'debiteur', 'avance', 'tasbiq', 'تسبيق', 'مورد']},
+        {c:'3413', t:'actif', l:'Fournisseurs - créances pour emballages', k:['fournisseur', 'emballage']},
+        {c:'3417', t:'actif', l:'Rabais, remises et ristournes à obtenir', k:['rabais', 'remise', 'ristourne', 'avoir']},
+        {c:'3418', t:'actif', l:'Autres fournisseurs débiteurs', k:['autre', 'fournisseur']},
+        {c:'3421', t:'actif', l:'Clients', k:['client', 'zaboun', 'amile', 'زبون', 'عميل']},
+        {c:'34211', t:'actif', l:'Clients - catégorie A', k:['client']},
+        {c:'34212', t:'actif', l:'Clients - catégorie B', k:['client']},
+        {c:'3423', t:'actif', l:'Clients - retenues de garantie', k:['client', 'retenue', 'garantie']},
+        {c:'3424', t:'actif', l:'Clients douteux ou litigieux', k:['client', 'douteux', 'litigieux', 'mashkouk']},
+        {c:'3425', t:'actif', l:'Clients - Effets à recevoir', k:['client', 'effet', 'recevoir', 'waraqa', 'ورقة']},
+        {c:'3427', t:'actif', l:'Clients - factures à établir', k:['client', 'facture', 'etablir']},
+        {c:'34271', t:'actif', l:'Clients - factures à établir', k:['client', 'facture']},
+        {c:'34272', t:'actif', l:'Créances sur travaux non encore facturables', k:['creance', 'travaux']},
+        {c:'3428', t:'actif', l:'Autres clients et comptes rattachés', k:['autre', 'client']},
+        {c:'3431', t:'actif', l:'Avances et acomptes au personnel', k:['avance', 'personnel', 'tasbiq', 'mouwadaf', 'مستخدم']},
+        {c:'3438', t:'actif', l:'Personnel - autres débiteurs', k:['personnel', 'autre']},
+        {c:'3451', t:'actif', l:'Subventions à recevoir', k:['subvention', 'recevoir', 'menha', 'intidar']},
+        {c:'34511', t:'actif', l:'Subventions d\'investissement à recevoir', k:['subvention', 'investissement']},
+        {c:'34512', t:'actif', l:'Subventions d\'exploitation à recevoir', k:['subvention', 'exploitation']},
+        {c:'34513', t:'actif', l:'Subventions d\'équilibre à recevoir', k:['subvention', 'equilibre']},
+        {c:'3453', t:'actif', l:'Acomptes sur impôts sur les résultats', k:['acompte', 'impot', 'resultat']},
+        {c:'3455', t:'actif', l:'Etat - TVA récupérable', k:['tva', 'recuperable', 'achat', 'moustarja3a', 'تفا', 'مسترجعة']},
+        {c:'34551', t:'actif', l:'Etat - TVA récupérable sur immobilisations', k:['tva', 'immobilisation']},
+        {c:'34552', t:'actif', l:'Etat - TVA récupérable sur charges', k:['tva', 'charge']},
+        {c:'3456', t:'actif', l:'Etat - Crédit de TVA', k:['credit', 'tva']},
+        {c:'3458', t:'actif', l:'Etat - autres comptes débiteurs', k:['etat', 'autre']},
+        {c:'3461', t:'actif', l:'Associés - comptes d\'apport en société', k:['associe', 'apport']},
+        {c:'3462', t:'actif', l:'Actionnaires - capital souscrit et appelé non versé', k:['actionnaire', 'capital']},
+        {c:'3463', t:'actif', l:'Comptes courants des associés débiteurs', k:['associe', 'compte', 'courant']},
+        {c:'3464', t:'actif', l:'Associés - opérations faites en commun', k:['associe', 'operation']},
+        {c:'3467', t:'actif', l:'Créances rattachées aux comptes d\'associés', k:['creance', 'associe']},
+        {c:'3468', t:'actif', l:'Autres comptes d\'associés débiteurs', k:['autre', 'associe']},
+        {c:'3481', t:'actif', l:'Créances sur cessions d\'immobilisations', k:['creance', 'cession', 'immobilisation']},
+        {c:'3482', t:'actif', l:'Créances sur cessions d\'éléments d\'actif circulant', k:['creance', 'cession', 'circulant']},
+        {c:'3487', t:'actif', l:'Créances rattachées aux autres débiteurs', k:['creance', 'autre']},
+        {c:'3488', t:'actif', l:'Divers débiteurs', k:['divers', 'debiteur']},
+        {c:'3491', t:'actif', l:'Charges constatées d\'avance', k:['charge', 'constatee', 'avance', 'masrouf']},
+        {c:'3493', t:'actif', l:'Intérêts courus et non échus à percevoir', k:['interet', 'couru']},
+        {c:'3495', t:'actif', l:'Comptes de répartition périodique des charges', k:['compte', 'repartition']},
+        {c:'3497', t:'actif', l:'Comptes transitoires ou d\'attente - débiteurs', k:['compte', 'transitoire']},
+        {c:'3501', t:'actif', l:'Actions, partie libérée', k:['action', 'liberee']},
+        {c:'3502', t:'actif', l:'Actions, partie non libérée', k:['action', 'non', 'liberee']},
+        {c:'3504', t:'actif', l:'Obligations', k:['obligation']},
+        {c:'3506', t:'actif', l:'Bons de caisse et bons de trésor', k:['bon', 'caisse', 'tresor']},
+        {c:'35061', t:'actif', l:'Bons de caisse', k:['bon', 'caisse']},
+        {c:'35062', t:'actif', l:'Bons de trésor', k:['bon', 'tresor']},
+        {c:'3508', t:'actif', l:'Autres titres et valeurs de placement similaires', k:['autre', 'titre']},
+        {c:'3701', t:'actif', l:'Diminution des créances circulantes', k:['diminution', 'creance']},
+        {c:'3702', t:'actif', l:'Augmentation des dettes circulantes', k:['augmentation', 'dette']},
+        {c:'3911', t:'passif', l:'Prov. pour dépréciation des marchandises', k:['provision', 'marchandise']},
+        {c:'3912', t:'passif', l:'Prov. pour dépréciation des matières et fournitures', k:['provision', 'matiere']},
+        {c:'3913', t:'passif', l:'Prov. pour dépréciation des produits en cours', k:['provision', 'produit', 'cours']},
+        {c:'3914', t:'passif', l:'Prov. pour dépréciation des produits intermédiaires', k:['provision', 'produit', 'intermediaire']},
+        {c:'3915', t:'passif', l:'Prov. pour dépréciation des produits finis', k:['provision', 'produit', 'fini']},
+        {c:'3941', t:'passif', l:'Prov. pour dépréciation fournisseurs débiteurs', k:['provision', 'fournisseur']},
+        {c:'3942', t:'passif', l:'Prov. pour dépréciation des clients et cptes rattachés', k:['provision', 'client']},
+        {c:'3943', t:'passif', l:'Prov. pour dépréciation du personnel - débiteur', k:['provision', 'personnel']},
+        {c:'3946', t:'passif', l:'Prov. pour dépréciation des comptes d\'associés', k:['provision', 'associe']},
+        {c:'3948', t:'passif', l:'Prov. pour dépréciation des autres débiteurs', k:['provision', 'autre']},
+        {c:'3950', t:'passif', l:'Prov. pour dépréciation des titres et valeurs de placement', k:['provision', 'titre']},
+
+        // --- CLASSE 4 : PASSIF CIRCULANT ---
+        {c:'4411', t:'passif', l:'Fournisseurs', k:['fournisseur', 'moun', 'dette', 'm مورد', 'دين']},
+        {c:'44111', t:'passif', l:'Fournisseurs - catégorie A', k:['fournisseur']},
+        {c:'44112', t:'passif', l:'Fournisseurs - catégorie B', k:['fournisseur']},
+        {c:'4413', t:'passif', l:'Fournisseurs - retenues de garantie', k:['fournisseur', 'retenue', 'garantie']},
+        {c:'4415', t:'passif', l:'Fournisseurs - effets à payer', k:['fournisseur', 'effet', 'payer', 'waraqa', 'daf3']},
+        {c:'4417', t:'passif', l:'Fournisseurs - factures non parvenues', k:['fournisseur', 'facture', 'fatora', 'lam', 'tasil']},
+        {c:'4418', t:'passif', l:'Autres fournisseurs et comptes rattachés', k:['autre', 'fournisseur']},
+        {c:'4421', t:'passif', l:'Clients - avances et acomptes reçus', k:['client', 'crediteur', 'avance', 'tasbiq']},
+        {c:'4425', t:'passif', l:'Clients - dettes pour emballages et matériel consignés', k:['client', 'emballage']},
+        {c:'4427', t:'passif', l:'Rabais, remises et ristournes à accorder', k:['rabais', 'remise', 'ristourne', 'accorder']},
+        {c:'4428', t:'passif', l:'Autres clients créditeurs', k:['autre', 'client']},
+        {c:'4432', t:'passif', l:'Rémunérations dues au personnel', k:['remuneration', 'salaire', 'paie', 'ratib', 'ajr', 'راتب', 'أجر']},
+        {c:'4433', t:'passif', l:'Dépôts du personnel créditeurs', k:['depot', 'personnel']},
+        {c:'4434', t:'passif', l:'Oppositions sur salaires', k:['opposition', 'salaire']},
+        {c:'4437', t:'passif', l:'Charges du personnel à payer', k:['charge', 'personnel']},
+        {c:'4438', t:'passif', l:'Personnel - autres créditeurs', k:['personnel', 'autre']},
+        {c:'4441', t:'passif', l:'Caisse Nationale de Sécurité Sociale (CNSS)', k:['cnss', 'securite', 'sociale', 'daman', 'ضمان']},
+        {c:'4443', t:'passif', l:'Caisses de retraite (CIMR)', k:['caisse', 'retraite', 'cimr', 'taqa3oud', 'تقاعد']},
+        {c:'4445', t:'passif', l:'Mutuelles', k:['mutuelle', 'ta3adoudiya']},
+        {c:'4447', t:'passif', l:'Charges sociales à payer', k:['charge', 'sociale']},
+        {c:'4448', t:'passif', l:'Autres organismes sociaux', k:['autre', 'organisme']},
+        {c:'4452', t:'passif', l:'Etat Impôts, taxes et assimilés', k:['impot', 'taxe', 'patente', 'dariba', 'ضريبة']},
+        {c:'44521', t:'passif', l:'Etat, taxe urbaine et taxe d\'édilité', k:['taxe', 'urbaine']},
+        {c:'44522', t:'passif', l:'Etat, patente', k:['patente']},
+        {c:'44525', t:'passif', l:'Etat, IGR', k:['igr', 'dakhl', 'دخل']},
+        {c:'4453', t:'passif', l:'Etat, impôts sur les résultats (IS)', k:['impot', 'resultat', 'is']},
+        {c:'4455', t:'passif', l:'Etat - TVA facturée', k:['tva', 'factureen', 'vente', 'mouhassala', 'تفا', 'محصلة']},
+        {c:'4456', t:'passif', l:'Etat - TVA due', k:['tva', 'due', 'wajiba', 'واجبة']},
+        {c:'4457', t:'passif', l:'Etat, impôts et taxes à payer', k:['impot', 'taxe', 'payer']},
+        {c:'4458', t:'passif', l:'Etat - autres comptes créditeurs', k:['etat', 'autre']},
+        {c:'4461', t:'passif', l:'Associés - capital à rembourser', k:['associe', 'capital', 'rembourser']},
+        {c:'4462', t:'passif', l:'Associés - versements reçus sur aug. capital', k:['associe', 'versement']},
+        {c:'4463', t:'passif', l:'Comptes courants des associés créditeurs', k:['associe', 'compte', 'courant', 'sharik', 'jari', 'شريك', 'جاري']},
+        {c:'4464', t:'passif', l:'Associés - opérations faites en commun', k:['associe', 'operation']},
+        {c:'4465', t:'passif', l:'Associés - dividendes à payer', k:['associe', 'dividende', 'arbah']},
+        {c:'4468', t:'passif', l:'Autres comptes d\'associés - créditeurs', k:['autre', 'associe']},
+        {c:'4481', t:'passif', l:'Dettes sur acquisitions d\'immobilisations', k:['dette', 'acquisition', 'immobilisation', 'iqtina']},
+        {c:'4483', t:'passif', l:'Dettes sur acquisitions de titres de placement', k:['dette', 'titre']},
+        {c:'4484', t:'passif', l:'Obligations échues à rembourser', k:['obligation', 'echu']},
+        {c:'4485', t:'passif', l:'Obligations, coupons à payer', k:['obligation', 'coupon']},
+        {c:'4487', t:'passif', l:'Dettes rattachées aux autres créanciers', k:['dette', 'rattachee']},
+        {c:'4488', t:'passif', l:'Divers créanciers', k:['divers', 'creancier']},
+        {c:'4491', t:'passif', l:'Produits constatés d\'avance', k:['produit', 'constate', 'avance']},
+        {c:'4493', t:'passif', l:'Intérêts courus et non échus à payer', k:['interet', 'couru']},
+        {c:'4495', t:'passif', l:'Comptes de répartition périodique des produits', k:['compte', 'repartition']},
+        {c:'4497', t:'passif', l:'Comptes transitoires ou d\'attente - créditeurs', k:['compte', 'transitoire']},
+        {c:'4501', t:'passif', l:'Provisions pour litiges', k:['provision', 'litige']},
+        {c:'4502', t:'passif', l:'Provisions pour garanties données aux clients', k:['provision', 'garantie']},
+        {c:'4505', t:'passif', l:'Provisions pour amendes, doubles droits', k:['provision', 'amende']},
+        {c:'4506', t:'passif', l:'Provisions pour pertes de change', k:['provision', 'perte', 'change']},
+        {c:'4507', t:'passif', l:'Provisions pour impôts', k:['provision', 'impot']},
+        {c:'4508', t:'passif', l:'Autres provisions pour risques et charges', k:['autre', 'provision']},
+        {c:'4701', t:'passif', l:'Augmentation des créances circulantes', k:['augmentation', 'creance']},
+        {c:'4702', t:'passif', l:'Diminution des dettes circulantes', k:['diminution', 'dette']},
+
+        // --- CLASSE 5 : TRÉSORERIE ---
+        {c:'5111', t:'actif', l:'Chèques en portefeuille', k:['cheque', 'portefeuille', 'shik', 'شيك']},
+        {c:'51111', t:'actif', l:'Chèques en portefeuille', k:['cheque']},
+        {c:'51112', t:'actif', l:'Chèques à l\'encaissement', k:['cheque', 'encaissement']},
+        {c:'5113', t:'actif', l:'Effets à l\'encaissement', k:['effet', 'encaissement']},
+        {c:'51131', t:'actif', l:'Effets échus à encaisser', k:['effet', 'echu']},
+        {c:'51132', t:'actif', l:'Effets à l\'encaissement', k:['effet']},
+        {c:'5115', t:'actif', l:'Virements de fonds', k:['virement']},
+        {c:'5118', t:'actif', l:'Autres valeurs à encaisser', k:['autre', 'valeur']},
+        {c:'5141', t:'actif', l:'Banques (solde débiteur)', k:['banque', 'bank', 'bmce', 'bp', 'cih', 'sg', 'cam', 'بنك']},
+        {c:'5143', t:'actif', l:'Trésorerie Générale', k:['tresorerie', 'generale', 'tgr']},
+        {c:'5146', t:'actif', l:'Chèques postaux (CCP)', k:['cheque', 'postal', 'barid', 'بريد']},
+        {c:'5148', t:'actif', l:'Autres établissements financiers', k:['autre', 'etablissement']},
+        {c:'5161', t:'actif', l:'Caisse', k:['caisse', 'espece', 'argent', 'cash', 'sandouk', 'naqd', 'صندوق', 'نقد']},
+        {c:'51611', t:'actif', l:'Caisse Centrale', k:['caisse', 'centrale']},
+        {c:'51613', t:'actif', l:'Caisse (Succursale A)', k:['caisse', 'succursale']},
+        {c:'51614', t:'actif', l:'Caisse (Succursale B)', k:['caisse', 'succursale']},
+        {c:'5165', t:'actif', l:'Régies d\'avances et accréditifs', k:['regie', 'avance']},
+        {c:'5520', t:'passif', l:'Crédits d\'escompte', k:['credit', 'escompte', 'khasm']},
+        {c:'5530', t:'passif', l:'Crédits de trésorerie', k:['credit', 'tresorerie']},
+        {c:'5541', t:'passif', l:'Banques (solde créditeur)', k:['decouvert', 'facilite', 'rouge', 'sahb', 'makchouf', 'سحب', 'مكشوف']},
+        {c:'5548', t:'passif', l:'Autres établissements financiers (soldes créditeurs)', k:['autre', 'etablissement']},
+        {c:'5900', t:'passif', l:'Provisions pour dépréciation des comptes de trésorerie', k:['provision', 'depreciation', 'tresorerie']}
+    ];
+
+    const translations = {
+        ar: {
+            title: "المحاسب المغربي الذكي",
+            subtitle: "أدخل البيان وسأقوم بالتصنيف (PCM)",
+            btn_add: "إضافة",
+            header_actif: "الأصــــول (ACTIF)",
+            header_passif: "الخـصــــوم (PASSIF)",
+            col_code: "رقم",
+            col_desc: "البيان",
+            col_amount: "المبلغ",
+            total_actif: "مجموع الأصول",
+            total_passif: "مجموع الخصوم",
+            lbl_result: "النتيجة الصافية (Résultat)",
+            detect_actif: "تصنيف: أصول",
+            detect_passif: "تصنيف: خصوم",
+            detect_unknown: "غير معروف (أصول متنوعة)"
+        },
+        fr: {
+            title: "Smart Compta Maroc",
+            subtitle: "Saisissez l'élément, je classifie (PCM)",
+            btn_add: "Ajouter",
+            header_actif: "ACTIF",
+            header_passif: "PASSIF",
+            col_code: "Compte",
+            col_desc: "Libellé",
+            col_amount: "Montant",
+            total_actif: "Total Actif",
+            total_passif: "Total Passif",
+            lbl_result: "Résultat Net",
+            detect_actif: "Classé: ACTIF",
+            detect_passif: "Classé: PASSIF",
+            detect_unknown: "Inconnu (Actif Divers)"
+        }
+    };
+
+    function initSuggestions() {
+        const datalist = document.getElementById('accountSuggestions');
+        datalist.innerHTML = ''; 
+        
+        dictionary.forEach(item => {
+            const option = document.createElement('option');
+            option.value = `${item.c} - ${item.l}`;
+            datalist.appendChild(option);
+        });
+    }
+
+    function toggleLang() {
+        currentLang = currentLang === 'ar' ? 'fr' : 'ar';
+        document.body.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+        document.querySelectorAll('.col-amount, #totalActif, #totalPassif').forEach(el => {
+            el.style.textAlign = currentLang === 'ar' ? 'left' : 'right';
+        });
+        updateUI();
+        detectCategory(); 
+    }
+
+    function updateUI() {
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const k = el.getAttribute('data-i18n');
+            if(translations[currentLang][k]) el.innerText = translations[currentLang][k];
+        });
+        document.getElementById('descInput').placeholder = currentLang === 'ar' ? 'أدخل الاسم أو الرقم (مثلاً: 5141، بنك...)' : 'Saisissez (ex: 5141, Banque...)';
+        renderTable();
+    }
+
+    function detectCategory() {
+        const inputVal = document.getElementById('descInput').value;
+        const text = inputVal.toLowerCase().trim();
+        const badge = document.getElementById('detectionPreview');
+        const badgeText = document.getElementById('detectText');
+        
+        if (text.length < 2) {
+            badge.style.display = 'none';
+            detectedType = null;
+            detectedCode = null;
+            return;
+        }
+
+        let match = null;
+        // Check for "Code - Label" pattern from autocomplete
+        const codeFromInput = text.split(' - ')[0];
+        match = dictionary.find(d => d.c === codeFromInput);
+
+        if (!match) {
+            // Search by keyword or code
+            match = dictionary.find(item => item.k.some(k => text.includes(k)) || item.c === text);
+        }
+
+        badge.style.display = 'flex';
+        
+        if (match) {
+            detectedType = match.t;
+            detectedCode = match.c;
+            detectedLabel = match.l;
+            const label = currentLang === 'ar' ? translations.ar[`detect_${match.t}`] : translations.fr[`detect_${match.t}`];
+            
+            badgeText.innerHTML = `<span class="code-pill">${match.c}</span> <strong>${match.l}</strong> (${label})`;
+            
+            badge.style.borderColor = match.t === 'actif' ? '#10b981' : '#2563eb';
+            badge.style.backgroundColor = match.t === 'actif' ? '#ecfdf5' : '#eff6ff';
+            badge.style.color = match.t === 'actif' ? '#065f46' : '#1e40af';
+        } else {
+            // Fallback
+            detectedType = 'actif'; 
+            detectedCode = '2118';
+            detectedLabel = text;
+            const label = currentLang === 'ar' ? translations.ar.detect_unknown : translations.fr.detect_unknown;
+            
+            badgeText.innerHTML = `<span class="code-pill">????</span> ${label}`;
+            badge.style.borderColor = '#94a3b8';
+            badge.style.backgroundColor = '#f1f5f9';
+            badge.style.color = '#475569';
+        }
+    }
+
+    function addEntry() {
+        let desc = document.getElementById('descInput').value;
+        const amount = parseFloat(document.getElementById('amountInput').value);
+
+        if (!detectedType) detectCategory();
+
+        if (!desc || isNaN(amount)) return;
+
+        if (detectedCode && detectedLabel && detectedCode !== '2118') {
+             desc = detectedLabel; 
+        }
+
+        entries.push({ 
+            id: Date.now(), 
+            desc, 
+            type: detectedType || 'actif', 
+            code: detectedCode || '2118', 
+            amount 
+        });
+        
+        document.getElementById('entryForm').reset();
+        document.getElementById('detectionPreview').style.display = 'none';
+        detectedType = null;
+        document.getElementById('descInput').focus();
+
+        renderTable();
+    }
+
+    function deleteEntry(id) {
+        entries = entries.filter(e => e.id !== id);
+        renderTable();
+    }
+
+    function formatMoney(num) {
+        return new Intl.NumberFormat(currentLang === 'ar' ? 'ar-MA' : 'fr-FR', {
+            minimumFractionDigits: 2, maximumFractionDigits: 2
+        }).format(num);
+    }
+
+    function renderTable() {
+        const actifList = document.getElementById('actifList');
+        const passifList = document.getElementById('passifList');
+        actifList.innerHTML = '';
+        passifList.innerHTML = '';
+
+        let totalActif = 0;
+        let totalPassifInput = 0;
+
+        entries.sort((a,b) => a.code.localeCompare(b.code));
+
+        entries.forEach(entry => {
+            const li = document.createElement('li');
+            li.className = 'data-row';
+            li.innerHTML = `
+                <span class="col-code">${entry.c || entry.code}</span>
+                <span class="col-desc">${entry.desc}</span>
+                <span class="col-amount">${formatMoney(entry.amount)}</span>
+                <span class="delete-btn" onclick="deleteEntry(${entry.id})">×</span>
+            `;
+
+            if (entry.type === 'actif') {
+                actifList.appendChild(li);
+                totalActif += entry.amount;
+            } else {
+                passifList.appendChild(li);
+                totalPassifInput += entry.amount;
+            }
+        });
+
+        const resultat = totalActif - totalPassifInput;
+        const totalPassifFinal = totalPassifInput + resultat;
+
+        document.getElementById('totalActif').innerText = formatMoney(totalActif);
+        document.getElementById('resultValue').innerText = formatMoney(resultat);
+        document.getElementById('totalPassif').innerText = formatMoney(totalPassifFinal);
+
+        const resEl = document.getElementById('resultValue');
+        if (resultat > 0) {
+            resEl.style.color = '#10b981';
+            if(currentLang === 'ar') resEl.innerText += " (ربح)";
+        } else if (resultat < 0) {
+            resEl.style.color = '#ef4444';
+            if(currentLang === 'ar') resEl.innerText += " (خسارة)";
+        } else {
+            resEl.style.color = 'inherit';
+        }
+
+        const msg = document.getElementById('balanceStatus');
+        if(entries.length > 0) {
+            msg.innerText = currentLang === 'ar' 
+                ? "تم حساب النتيجة تلقائياً. الميزانية متوازنة الآن (Actif = Passif)."
+                : "Résultat calculé. Bilan équilibré (Actif = Passif).";
+        } else {
+            msg.innerText = "";
+        }
+    }
+
+    // Initialize
+    initSuggestions();
+    updateUI();
+</script>
+
+</body>
+</html>
